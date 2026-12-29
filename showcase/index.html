@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI4S Agent Tools - Scientific Computing Tools for Intelligent Agents</title>
+    <style>
+        :root {
+            --primary: #3B82F6;
+            --primary-dark: #1E40AF;
+            --secondary: #8B5CF6;
+            --accent: #06B6D4;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --dark: #0F172A;
+            --dark-secondary: #1E293B;
+            --light: #F8FAFC;
+            --light-secondary: #F1F5F9;
+            --gray: #64748B;
+            --gray-light: #94A3B8;
+            --bg: #FFFFFF;
+            --card-bg: #FFFFFF;
+            --border: #E2E8F0;
+            --text: #334155;
+            --text-light: #64748B;
+        }
+        
+        [data-theme="dark"] {
+            --bg: #0F172A;
+            --card-bg: #1E293B;
+            --border: #334155;
+            --text: #F1F5F9;
+            --text-light: #94A3B8;
+            --light: #1E293B;
+            --light-secondary: #334155;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            padding: 8px;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .theme-toggle:hover {
+            transform: scale(1.05);
+        }
+        
+        .hero {
+            background: linear-gradient(135deg, 
+                rgba(59, 130, 246, 0.1) 0%, 
+                rgba(139, 92, 246, 0.1) 25%,
+                rgba(6, 182, 212, 0.1) 50%,
+                rgba(16, 185, 129, 0.1) 100%);
+            padding: 120px 0 80px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 80%, rgba(6, 182, 212, 0.1) 0%, transparent 50%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .mission {
+            animation: fadeInUp 1s ease-out 0.5s both;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        h1 {
+            font-size: 4rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            font-size: 1.5rem;
+            font-weight: 400;
+            color: var(--text-light);
+            margin-bottom: 2rem;
+        }
+        
+        .mission {
+            font-size: 1.35rem;
+            font-weight: 300;
+            max-width: 900px;
+            margin: 0 auto 3rem;
+            color: var(--text);
+            line-height: 2;
+            letter-spacing: 0.02em;
+            text-align: center;
+            position: relative;
+        }
+        
+        .mission::before {
+            content: '"';
+            position: absolute;
+            left: -30px;
+            top: -10px;
+            font-size: 4rem;
+            opacity: 0.1;
+            font-family: Georgia, serif;
+        }
+        
+        .mission-highlight {
+            color: var(--primary);
+            font-weight: 400;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 3rem;
+        }
+        
+        .stat {
+            text-align: center;
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .stat:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .stat-value {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 0.5rem;
+        }
+        
+        .cta-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);
+        }
+        
+        .btn-secondary {
+            border: 2px solid var(--border);
+            color: var(--text);
+        }
+        
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .search-container {
+            padding: 4rem 0;
+            background: var(--light);
+        }
+        
+        .search-box {
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 1rem 1.25rem 1rem 3.5rem;
+            font-size: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 50px;
+            background: var(--card-bg);
+            color: var(--text);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.2);
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 1.25rem;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0.5;
+            font-size: 1.2rem;
+        }
+        
+        .categories {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+        
+        .category-tag {
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            background: var(--card-bg);
+            color: var(--text);
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid var(--border);
+            font-weight: 500;
+        }
+        
+        .category-tag:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+        
+        .category-tag.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .quick-start {
+            padding: 4rem 0;
+            background: var(--card-bg);
+        }
+        
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 1rem;
+            color: var(--text);
+        }
+        
+        .section-subtitle {
+            font-size: 1.2rem;
+            text-align: center;
+            color: var(--text-light);
+            margin-bottom: 3rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .quick-start-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .quick-start-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+        
+        .quick-start-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .quick-start-card h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text);
+        }
+        
+        .code-snippet {
+            background: var(--dark);
+            color: #E2E8F0;
+            padding: 1.5rem;
+            border-radius: 12px;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+            font-size: 0.875rem;
+            overflow-x: auto;
+            margin: 1rem 0;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        
+        .coming-soon {
+            padding: 4rem 0;
+            background: var(--light);
+        }
+        
+        .coming-soon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+        
+        .coming-soon-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .coming-soon-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .coming-soon-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .coming-soon-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+        
+        .tools-grid {
+            padding: 4rem 0;
+        }
+        
+        .category-section {
+            margin-bottom: 4rem;
+        }
+        
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .category-icon {
+            font-size: 2rem;
+        }
+        
+        .category-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        
+        .tools-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .tool-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tool-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .tool-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .tool-card:hover::before {
+            opacity: 1;
+        }
+        
+        .tool-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+        
+        .tool-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+        
+        .tool-author {
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+        
+        .tool-description {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        
+        .tool-features {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .tool-feature {
+            padding: 0.25rem 0.75rem;
+            background: var(--light);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: var(--text);
+            font-weight: 500;
+        }
+        
+        .tool-count {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            margin-left: 0.5rem;
+            font-style: italic;
+        }
+        
+        .community {
+            padding: 4rem 0;
+            background: var(--card-bg);
+            text-align: center;
+        }
+        
+        .community-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .community-item {
+            padding: 1.5rem;
+        }
+        
+        .community-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .community-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+        
+        .community-desc {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        
+        .contributors-section {
+            margin-top: 4rem;
+            padding: 3rem 0;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%);
+            border-radius: 24px;
+        }
+        
+        .contributors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .contributor-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        
+        a.contributor-card {
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .contributor-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .contributor-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+            border-color: var(--primary);
+        }
+        
+        .contributor-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .contributor-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .contributor-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            position: relative;
+        }
+        
+        .contributor-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .contributor-info {
+            flex-grow: 1;
+            min-width: 0;
+        }
+        
+        .contributor-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--text);
+            margin-bottom: 0.25rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .contributor-categories {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .contributor-category {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.5rem;
+            background: var(--light);
+            border-radius: 12px;
+            color: var(--text-light);
+        }
+        
+        .contributor-stats {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+        
+        .contributor-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+        
+        .contributor-stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+        
+        .contributor-stat-label {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .contributor-rank {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
+        }
+        
+        footer {
+            padding: 3rem 0;
+            text-align: center;
+            background: var(--dark);
+            color: #94A3B8;
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .footer-links a {
+            color: #94A3B8;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+        }
+        
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            max-width: 700px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            font-size: 1.5rem;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        .modal-close:hover {
+            color: var(--text);
+        }
+        
+        .modal-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--text);
+        }
+        
+        .modal-section {
+            margin-bottom: 2rem;
+        }
+        
+        .modal-section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--text);
+        }
+        
+        .code-block {
+            background: var(--dark);
+            color: #E2E8F0;
+            padding: 1.5rem;
+            border-radius: 12px;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+            font-size: 0.875rem;
+            overflow-x: auto;
+            line-height: 1.5;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero {
+                padding: 80px 0 60px;
+            }
+            
+            .stats {
+                gap: 1.5rem;
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .stat {
+                min-width: 200px;
+            }
+            
+            .stat-value {
+                font-size: 2.5rem;
+            }
+            
+            .tools-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-start-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .coming-soon-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+            
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .modal-content {
+                padding: 2rem;
+                margin: 1rem;
+            }
+            
+            .footer-links {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="theme-toggle" onclick="toggleTheme()">
+        <span id="theme-icon">🌙</span>
+    </div>
+    
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1>AI4S Agent Tools</h1>
+                <p class="subtitle">Building intelligent tools for scientific research</p>
+                <div class="mission">
+                    We're building a comprehensive <span class="mission-highlight">scientific capability library</span><br>
+                    Agent-ready tools that cover the full spectrum of AI for Science<br>
+                    <em style="font-size: 1.1rem; opacity: 0.8;">An open project by the DeepModeling community</em>
+                </div>
+                <div class="cta-buttons">
+                    <a href="https://github.com/deepmodeling/AI4S-agent-tools" class="btn btn-primary">🚀 Get Started</a>
+                    <a href="https://github.com/deepmodeling/AI4S-agent-tools/blob/main/CONTRIBUTING.md" class="btn btn-secondary">🤝 Contribute</a>
+                </div>
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-value">28</div>
+                        <div class="stat-label">Collections</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">131</div>
+                        <div class="stat-label">Tools</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">19</div>
+                        <div class="stat-label">Contributors</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section class="quick-start">
+        <div class="container">
+            <h2 class="section-title">Quick Start</h2>
+            <p class="section-subtitle">Get up and running with AI4S tools in minutes</p>
+            <div class="quick-start-grid">
+                <div class="quick-start-card">
+                    <h3>🔬 Use a Tool</h3>
+                    <p>Install and run any scientific tool server</p>
+                    <div class="code-snippet"># Navigate to tool directory
+cd servers/&lt;toolname&gt;
+
+# Run the server
+uv run python server.py --port &lt;port&gt;</div>
+                </div>
+                <div class="quick-start-card">
+                    <h3>🛠️ Add Your Tool</h3>
+                    <p>Create your own scientific capability</p>
+                    <div class="code-snippet"># Copy template
+cp -r servers/_example servers/my_tool
+
+# Edit and customize
+cd servers/my_tool
+# ... edit server.py ...
+
+# Run the server
+uv run python server.py --port &lt;port&gt;</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section class="coming-soon">
+        <div class="container">
+            <h2 class="section-title">Coming Soon</h2>
+            <p class="section-subtitle">Exciting new capabilities in development</p>
+            <div class="coming-soon-grid">
+                <div class="coming-soon-item">
+                    <div class="coming-soon-icon">📊</div>
+                    <div class="coming-soon-title">Spectral Analysis</div>
+                    <p>XRD, NMR, Raman analysis tools</p>
+                </div>
+                <div class="coming-soon-item">
+                    <div class="coming-soon-icon">🧬</div>
+                    <div class="coming-soon-title">Protein Structure</div>
+                    <p>Prediction and analysis</p>
+                </div>
+                <div class="coming-soon-item">
+                    <div class="coming-soon-icon">🔭</div>
+                    <div class="coming-soon-title">3D Visualization</div>
+                    <p>Molecular visualization tools</p>
+                </div>
+                <div class="coming-soon-item">
+                    <div class="coming-soon-icon">📈</div>
+                    <div class="coming-soon-title">Experimental Design</div>
+                    <p>Optimization algorithms</p>
+                </div>
+                <div class="coming-soon-item">
+                    <div class="coming-soon-icon">🧫</div>
+                    <div class="coming-soon-title">Bayesian Optimization</div>
+                    <p>Multi-objective optimization</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <div class="search-container">
+        <div class="container">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="search-input" placeholder="Search tools..." id="searchInput">
+            </div>
+            <div class="categories">
+                <span class="category-tag active" data-category="all">All</span>
+                <span class="category-tag" data-category="biology">🧬 Biology</span>
+                <span class="category-tag" data-category="chemistry">⚗️ Chemistry</span>
+                <span class="category-tag" data-category="data">📊 Data & Analysis</span>
+                <span class="category-tag" data-category="machine-learning">🤖 Machine Learning</span>
+                <span class="category-tag" data-category="materials">💎 Materials Science</span>
+                <span class="category-tag" data-category="physics">⚛️ Physics</span>
+                <span class="category-tag" data-category="research">📚 Research Tools</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="tools-grid">
+        <div class="container">
+            <div class="category-section" data-category="biology">
+                <div class="category-header">
+                    <h2 class="category-title">🧬 Biology</h2>
+                </div>
+                <div class="tools-row">
+                    <div class="tool-card" onclick="showToolDetails('bio-agents-mcp')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    bio-agents-mcp
+                                </div>
+                                <div class="tool-author">@dogeplusplus</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">A collection of microservices for natural language interaction with biological databases, including Protein Data Bank (PDB) and ChEMBL APIs</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">aggregation_group_provenance</span>
+                            <span class="tool-feature">branched_entity</span>
+                            <span class="tool-feature">branched_entity_instance</span>
+                            <span class="tool-count">+14 more</span>
+                        </div>
+                    </div>
+                    <div class="tool-card" onclick="showToolDetails('dna_sequence_analyzer')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    dna_sequence_analyzer
+                                </div>
+                                <div class="tool-author">@lhappy</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">DNA sequence analysis tool with length calculation, base counting, GC content, reverse complement, and translation using the standard genetic code. Option to stop at stop codons.</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">analyze_dna_sequence</span>
+                            <span class="tool-feature">reverse_complement</span>
+                            <span class="tool-feature">translate_dna</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="category-section" data-category="chemistry">
+                <div class="category-header">
+                    <h2 class="category-title">⚗️ Chemistry</h2>
+                </div>
+                <div class="tools-row">
+                    <div class="tool-card" onclick="showToolDetails('ASKCOS')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    ASKCOS
+                                </div>
+                                <div class="tool-author">@jiaodu1307</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">Computer-aided synthesis planning tool for retrosynthesis analysis</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">reaction_prediction</span>
+                            <span class="tool-feature">retrosynthesis_planning</span>
+                            <span class="tool-feature">single_step_retrosynthesis</span>
+                            <span class="tool-count">+1 more</span>
+                        </div>
+                    </div>
+                    <div class="tool-card" onclick="showToolDetails('CatalysisMCP')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    CatalysisMCP
+                                </div>
+                                <div class="tool-author">@Rasic2</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">Catalysis reaction calculations based on ADSEC workflow</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">cal_ads_energy</span>
+                            <span class="tool-feature">cal_surface_energy</span>
+                            <span class="tool-feature">cal_vacancy_formation_energy</span>
+                        </div>
+                    </div>
+                    <div class="tool-card" onclick="showToolDetails('NMRglue Toolkit')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    NMRglue Toolkit
+                                </div>
+                                <div class="tool-author">@jiaodu1307</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">NMR data processing and analysis toolkit using nmrglue library for reading, processing, and visualizing NMR spectroscopy data</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">apply_apodization</span>
+                            <span class="tool-feature">baseline_correction</span>
+                            <span class="tool-feature">get_spectrum_info</span>
+                            <span class="tool-count">+5 more</span>
+                        </div>
+                    </div>
+                    <div class="tool-card" onclick="showToolDetails('PyMOL')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    PyMOL
+                                </div>
+                                <div class="tool-author">@vrtejus</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">PyMOL molecular visualization and analysis tool integration</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">parse_and_execute</span>
+                        </div>
+                    </div>
+                    <div class="tool-card" onclick="showToolDetails('RDKit Toolkit')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    RDKit Toolkit
+                                </div>
+                                <div class="tool-author">@jiaodu1307</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">Provides fundamental cheminformatics capabilities like molecule handling, descriptor calculation, and visualization.</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">draw_molecule_svg</span>
+                            <span class="tool-feature">generate_fingerprint</span>
+                            <span class="tool-feature">get_basic_properties</span>
+                            <span class="tool-count">+2 more</span>
+                        </div>
+                    </div>
+                    <div class="tool-card" onclick="showToolDetails('orca_tools')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    orca_tools
+                                </div>
+                                <div class="tool-author">marvcks</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">运行 ORCA 计算。</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">retrieve_content_from_orca_output</span>
+                            <span class="tool-feature">run_orca_calculation</span>
+                        </div>
+                    </div>
+                    <div class="tool-card" onclick="showToolDetails('pubchem')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    pubchem
+                                </div>
+                                <div class="tool-author">@PhelanShao</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">PubChem compound data retrieval</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">download_structure</span>
+                            <span class="tool-feature">get_pubchem_data</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="category-section" data-category="data">
+                <div class="category-header">
+                    <h2 class="category-title">📊 Data & Analysis</h2>
+                </div>
+                <div class="tools-row">
+                    <div class="tool-card" onclick="showToolDetails('data_analysis')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    data_analysis
+                                </div>
+                                <div class="tool-author">@nlz25</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">A simplified tool for data analysis</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">analyze_csv_data</span>
+                        </div>
+                    </div>
+                    <div class="tool-card" onclick="showToolDetails('perovskite_literature_plot')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    perovskite_literature_plot
+                                </div>
+                                <div class="tool-author">Haoming Yan</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">Plot perovskite literature data</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">plot_pce_vs_time_from_excel</span>
+                            <span class="tool-feature">plot_solar_cell_structure_vs_time</span>
+                            <span class="tool-feature">plot_structure_count_vs_time</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="category-section" data-category="machine-learning">
+                <div class="category-header">
+                    <h2 class="category-title">🤖 Machine Learning</h2>
+                </div>
+                <div class="tools-row">
+                    <div class="tool-card" onclick="showToolDetails('HEA_predictTool')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    HEA_predictTool
+                                </div>
+                                <div class="tool-author">@Junshang Zhang</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">predict the crystal structure of a type of high entropy alloy</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">HEA_predictor</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="category-section" data-category="materials">
+                <div class="category-header">
+                    <h2 class="category-title">💎 Materials Science</h2>
+                </div>
+                <div class="tools-row">
+                    <div class="tool-card" onclick="showToolDetails('ABACUS')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    ABACUS
+                                </div>
+                                <div class="tool-author">@ahxbcn</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">First principles calculations bridge for AI models - ABACUS computational jobs</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">abacus_badercharge_run</span>
+                            <span class="tool-feature">abacus_cal_band</span>
+                            <span class="tool-feature">abacus_cal_elastic</span>
+                            <span class="tool-count">+10 more</span>
+                        </div>
+                    </div>
+                    <div class="tool-card" onclick="showToolDetails('CompositionDART')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    CompositionDART
+                                </div>
+                                <div class="tool-author">@SchrodingersCattt</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">Composition Optimization via DPA-based Adaptive Refinement Targeting (DART) for materials discovery.</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">run_ga</span>
+                        </div>
+                    </div>
+                    <div class="tool-card" onclick="showToolDetails('DPACalculatorServer')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    DPACalculatorServer
+                                </div>
+                                <div class="tool-author">@SchrodingersCattt</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">Deep Potential Agent for atomistic simulation</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">calculate_elastic_constants</span>
+                            <span class="tool-feature">calculate_phonon</span>
+                            <span class="tool-feature">optimize_structure</span>
+                            <span class="tool-count">+2 more</span>
+                        </div>
+                    </div>
+                    <div class="tool-card" onclick="showToolDetails('DPComboServer')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    DPComboServer
+                                </div>
+                                <div class="tool-author">@SchrodingersCattt</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">A Server for DP model training/finetuning/inference and dataset manipulation.</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">downsample_dataset</span>
+                            <span class="tool-feature">evaluate_error</span>
+                            <span class="tool-feature">filter_outliers</span>
+                            <span class="tool-count">+6 more</span>
+                        </div>
+                    </div>
+                    <div class="tool-card" onclick="showToolDetails('OptimadeServer')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    OptimadeServer
+                                </div>
+                                <div class="tool-author">@NingWang-art</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">Optimade Server for materials database</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">fetch_structures_with_bandgap</span>
+                            <span class="tool-feature">fetch_structures_with_filter</span>
+                            <span class="tool-feature">fetch_structures_with_spg</span>
+                        </div>
+                    </div>
+                    <div class="tool-card" onclick="showToolDetails('StructureGenerateServer')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    StructureGenerateServer
+                                </div>
+                                <div class="tool-author">@A-LOST-WAPITI</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">Generate structures with ASE, CALYPSO, and CrystalFormer</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">add_cell_for_molecules</span>
+                            <span class="tool-feature">build_bulk_structure_by_template</span>
+                            <span class="tool-feature">build_bulk_structure_by_wyckoff</span>
+                            <span class="tool-count">+11 more</span>
+                        </div>
+                    </div>
+                    <div class="tool-card" onclick="showToolDetails('SuperconductorServer')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    SuperconductorServer
+                                </div>
+                                <div class="tool-author">@liuyuxiang92</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">Superconductor critical temperature prediction</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">build_convex_hull</span>
+                        </div>
+                    </div>
+                    <div class="tool-card" onclick="showToolDetails('SuperconductorServer')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    SuperconductorServer
+                                </div>
+                                <div class="tool-author">@liuyuxiang92</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">Superconductor critical temperature prediction</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">finetune_dpa_model</span>
+                        </div>
+                    </div>
+                    <div class="tool-card" onclick="showToolDetails('SuperconductorServer')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    SuperconductorServer
+                                </div>
+                                <div class="tool-author">@liuyuxiang92</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">Superconductor critical temperature prediction</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">calculate_superconductor_enthalpy</span>
+                            <span class="tool-feature">predict_superconductor_Tc</span>
+                            <span class="tool-feature">run_superconductor_optimization</span>
+                            <span class="tool-count">+1 more</span>
+                        </div>
+                    </div>
+                    <div class="tool-card" onclick="showToolDetails('ThermoelectricMaterialsServer')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    ThermoelectricMaterialsServer
+                                </div>
+                                <div class="tool-author">@liuyuxiang92</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">Thermoelectric materials screening with CALYPSO</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">calculate_thermoele_enthalpy</span>
+                            <span class="tool-feature">predict_thermoelectric_properties</span>
+                            <span class="tool-feature">run_pressure_optimization</span>
+                            <span class="tool-count">+1 more</span>
+                        </div>
+                    </div>
+                    <div class="tool-card" onclick="showToolDetails('deepmd_docs_rag')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    deepmd_docs_rag
+                                </div>
+                                <div class="tool-author">@felix5572</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">DeepMD documentation RAG server</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">deepmd-docs-workflow</span>
+                            <span class="tool-feature">upload_single_file_to_deepmd_knowledge_base</span>
+                        </div>
+                    </div>
+                    <div class="tool-card" onclick="showToolDetails('matbench_property_prediction')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    matbench_property_prediction
+                                </div>
+                                <div class="tool-author">2043899742@qq.com</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">Predict matbench properties using deep potential models</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">predict_matbench_properties</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="category-section" data-category="physics">
+                <div class="category-header">
+                    <h2 class="category-title">⚛️ Physics</h2>
+                </div>
+                <div class="tools-row">
+                    <div class="tool-card" onclick="showToolDetails('PYSR-Symbolic-Regression')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    PYSR-Symbolic-Regression
+                                </div>
+                                <div class="tool-author">@lhhhappy</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">PYSR-Symbolic-Regression</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">symbolic_regression</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="category-section" data-category="research">
+                <div class="category-header">
+                    <h2 class="category-title">📚 Research Tools</h2>
+                </div>
+                <div class="tools-row">
+                    <div class="tool-card" onclick="showToolDetails('HEA_extractTool')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    HEA_extractTool
+                                </div>
+                                <div class="tool-author">@Junshang Zhang</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">extract structural data of HEA materials from searched or given publications</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">HEA_data_extract</span>
+                            <span class="tool-feature">search_paper</span>
+                        </div>
+                    </div>
+                    <div class="tool-card" onclick="showToolDetails('Zotero')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    Zotero
+                                </div>
+                                <div class="tool-author">@54yyyu</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">Zotero literature management and semantic search integration for scientific research</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">advanced_search</span>
+                            <span class="tool-feature">batch_update_tags</span>
+                            <span class="tool-feature">create_note</span>
+                            <span class="tool-count">+15 more</span>
+                        </div>
+                    </div>
+                    <div class="tool-card" onclick="showToolDetails('paper_search')">
+                        <div class="tool-header">
+                            <div>
+                                <div class="tool-name">
+                                    paper_search
+                                </div>
+                                <div class="tool-author">@lhhhappy</div>
+                            </div>
+                        </div>
+                        <p class="tool-description">Scientific literature search tool for arXiv papers</p>
+                        <div class="tool-features">
+                            <span class="tool-feature">extract_info</span>
+                            <span class="tool-feature">search_papers</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <section class="community">
+        <div class="container">
+            <h2 class="section-title">Join Our Community</h2>
+            <p class="section-subtitle">We welcome contributions from scientists, developers, and AI researchers</p>
+            <div class="community-grid">
+                <div class="community-item">
+                    <div class="community-icon">🧑‍🔬</div>
+                    <div class="community-title">Domain Scientists</div>
+                    <div class="community-desc">With computational needs</div>
+                </div>
+                <div class="community-item">
+                    <div class="community-icon">💻</div>
+                    <div class="community-title">Developers</div>
+                    <div class="community-desc">Scientific computing enthusiasts</div>
+                </div>
+                <div class="community-item">
+                    <div class="community-icon">🤖</div>
+                    <div class="community-title">AI Researchers</div>
+                    <div class="community-desc">Building science agents</div>
+                </div>
+                <div class="community-item">
+                    <div class="community-icon">📚</div>
+                    <div class="community-title">Open Science</div>
+                    <div class="community-desc">Passionate about collaboration</div>
+                </div>
+            </div>
+
+            <div class="contributors-section">
+                <h3 class="section-title">Our Contributors</h3>
+                <p class="section-subtitle">The amazing developers building the future of scientific computing</p>
+                <div class="contributors-grid">
+                <a href="https://github.com/54yyyu" target="_blank" class="contributor-card">
+                    <div class="contributor-rank">🥇</div>
+                    <div class="contributor-header">
+                        <div class="contributor-avatar">
+                            <img src="https://github.com/54yyyu.png?size=100" alt="@54yyyu" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'"><div style="display:none; width:100%; height:100%; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:1.2rem;">54</div>
+                        </div>
+                        <div class="contributor-info">
+                            <div class="contributor-name">@54yyyu</div>
+                            <div class="contributor-categories">
+                                <span class="contributor-category">📚 research</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="contributor-stats">
+                        <div class="contributor-stat">
+                            <div class="contributor-stat-value">1</div>
+                            <div class="contributor-stat-label">Collections</div>
+                        </div>
+                        <div class="contributor-stat">
+                            <div class="contributor-stat-value">18</div>
+                            <div class="contributor-stat-label">Tools</div>
+                        </div>
+                    </div>
+                </a>
+                <a href="https://github.com/jiaodu1307" target="_blank" class="contributor-card">
+                    <div class="contributor-rank">🥈</div>
+                    <div class="contributor-header">
+                        <div class="contributor-avatar">
+                            <img src="https://github.com/jiaodu1307.png?size=100" alt="@jiaodu1307" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'"><div style="display:none; width:100%; height:100%; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:1.2rem;">JI</div>
+                        </div>
+                        <div class="contributor-info">
+                            <div class="contributor-name">@jiaodu1307</div>
+                            <div class="contributor-categories">
+                                <span class="contributor-category">⚗️ chemistry</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="contributor-stats">
+                        <div class="contributor-stat">
+                            <div class="contributor-stat-value">3</div>
+                            <div class="contributor-stat-label">Collections</div>
+                        </div>
+                        <div class="contributor-stat">
+                            <div class="contributor-stat-value">17</div>
+                            <div class="contributor-stat-label">Tools</div>
+                        </div>
+                    </div>
+                </a>
+                <a href="https://github.com/dogeplusplus" target="_blank" class="contributor-card">
+                    <div class="contributor-rank">🥉</div>
+                    <div class="contributor-header">
+                        <div class="contributor-avatar">
+                            <img src="https://github.com/dogeplusplus.png?size=100" alt="@dogeplusplus" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'"><div style="display:none; width:100%; height:100%; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:1.2rem;">DO</div>
+                        </div>
+                        <div class="contributor-info">
+                            <div class="contributor-name">@dogeplusplus</div>
+                            <div class="contributor-categories">
+                                <span class="contributor-category">🧬 biology</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="contributor-stats">
+                        <div class="contributor-stat">
+                            <div class="contributor-stat-value">1</div>
+                            <div class="contributor-stat-label">Collections</div>
+                        </div>
+                        <div class="contributor-stat">
+                            <div class="contributor-stat-value">17</div>
+                            <div class="contributor-stat-label">Tools</div>
+                        </div>
+                    </div>
+                </a>
+                <a href="https://github.com/SchrodingersCattt" target="_blank" class="contributor-card">
+                    
+                    <div class="contributor-header">
+                        <div class="contributor-avatar">
+                            <img src="https://github.com/SchrodingersCattt.png?size=100" alt="@SchrodingersCattt" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'"><div style="display:none; width:100%; height:100%; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:1.2rem;">SC</div>
+                        </div>
+                        <div class="contributor-info">
+                            <div class="contributor-name">@SchrodingersCattt</div>
+                            <div class="contributor-categories">
+                                <span class="contributor-category">💎 materials</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="contributor-stats">
+                        <div class="contributor-stat">
+                            <div class="contributor-stat-value">3</div>
+                            <div class="contributor-stat-label">Collections</div>
+                        </div>
+                        <div class="contributor-stat">
+                            <div class="contributor-stat-value">15</div>
+                            <div class="contributor-stat-label">Tools</div>
+                        </div>
+                    </div>
+                </a>
+                <a href="https://github.com/A-LOST-WAPITI" target="_blank" class="contributor-card">
+                    
+                    <div class="contributor-header">
+                        <div class="contributor-avatar">
+                            <img src="https://github.com/A-LOST-WAPITI.png?size=100" alt="@A-LOST-WAPITI" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'"><div style="display:none; width:100%; height:100%; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:1.2rem;">A-</div>
+                        </div>
+                        <div class="contributor-info">
+                            <div class="contributor-name">@A-LOST-WAPITI</div>
+                            <div class="contributor-categories">
+                                <span class="contributor-category">💎 materials</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="contributor-stats">
+                        <div class="contributor-stat">
+                            <div class="contributor-stat-value">1</div>
+                            <div class="contributor-stat-label">Collections</div>
+                        </div>
+                        <div class="contributor-stat">
+                            <div class="contributor-stat-value">14</div>
+                            <div class="contributor-stat-label">Tools</div>
+                        </div>
+                    </div>
+                </a>
+                <a href="https://github.com/ahxbcn" target="_blank" class="contributor-card">
+                    
+                    <div class="contributor-header">
+                        <div class="contributor-avatar">
+                            <img src="https://github.com/ahxbcn.png?size=100" alt="@ahxbcn" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'"><div style="display:none; width:100%; height:100%; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:1.2rem;">AH</div>
+                        </div>
+                        <div class="contributor-info">
+                            <div class="contributor-name">@ahxbcn</div>
+                            <div class="contributor-categories">
+                                <span class="contributor-category">💎 materials</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="contributor-stats">
+                        <div class="contributor-stat">
+                            <div class="contributor-stat-value">1</div>
+                            <div class="contributor-stat-label">Collections</div>
+                        </div>
+                        <div class="contributor-stat">
+                            <div class="contributor-stat-value">13</div>
+                            <div class="contributor-stat-label">Tools</div>
+                        </div>
+                    </div>
+                </a>
+                <div style="grid-column: 1/-1; text-align: center; padding: 2rem; color: var(--text-light); font-style: italic;">
+                    <p style="font-size: 1.1rem;">and 13 more contributors...</p>
+                    <a href="https://github.com/deepmodeling/AI4S-agent-tools/blob/main/data/CONTRIBUTORS.md" style="color: var(--primary); text-decoration: none; font-weight: 500;">View all contributors →</a>
+                </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <footer>
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="https://github.com/deepmodeling/AI4S-agent-tools">GitHub</a>
+                <a href="https://github.com/deepmodeling/AI4S-agent-tools/blob/main/CONTRIBUTING.md">Contributing</a>
+                <a href="https://github.com/deepmodeling">DeepModeling</a>
+                <a href="https://github.com/deepmodeling/AI4S-agent-tools/blob/main/LICENSE">License</a>
+            </div>
+            <p>Generated on {datetime.now().strftime('%Y-%m-%d')} • Built with ❤️ by the <a href="https://github.com/deepmodeling" style="color: var(--primary);">DeepModeling</a> community</p>
+        </div>
+    </footer>
+    
+    <!-- Tool Details Modal -->
+    <div id="toolModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <h2 class="modal-title" id="modalTitle"></h2>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+    
+    <script>
+        const toolsData = [{"name": "ABACUS", "description": "First principles calculations bridge for AI models - ABACUS computational jobs", "author": "@ahxbcn", "category": "materials", "path": "servers/ABACUS-tools", "transport": ["sse", "stdio"], "start_command": "# SSE mode\ncd servers/ABACUS-tools && python server.py --port <PORT>\n# stdio mode\ncd servers/ABACUS-tools && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/ABACUS-tools && uv sync", "tools": ["abacus_badercharge_run", "abacus_cal_band", "abacus_cal_elastic", "abacus_collect_data", "abacus_do_relax", "abacus_dos_run", "abacus_modify_input", "abacus_modify_stru", "abacus_prepare", "abacus_prepare_inputs_from_relax_results", "generate_bulk_structure", "generate_deeptb_config", "run_abacus_onejob"]}, {"name": "ASKCOS", "description": "Computer-aided synthesis planning tool for retrosynthesis analysis", "author": "@jiaodu1307", "category": "chemistry", "transport": ["sse", "stdio"], "tools": ["reaction_prediction", "retrosynthesis_planning", "single_step_retrosynthesis", "synthesis_route_analysis"], "path": "servers/ASKCOS", "start_command": "# SSE mode\ncd servers/ASKCOS && python server.py --port <PORT>\n# stdio mode\ncd servers/ASKCOS && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/ASKCOS && uv sync"}, {"name": "bio-agents-mcp", "description": "A collection of microservices for natural language interaction with biological databases, including Protein Data Bank (PDB) and ChEMBL APIs", "author": "@dogeplusplus", "category": "biology", "transport": ["sse", "stdio"], "tools": ["aggregation_group_provenance", "branched_entity", "branched_entity_instance", "chemical_component", "drugbank_annotations", "get_residue_chains", "non_polymer_entity", "non_polymer_entity_instance", "pairwise_polymeric_interface_description", "pdb_cluster_data_aggregation", "pdb_cluster_data_aggregation_method", "polymer_entity", "polymer_entity_instance", "pubmed_annotations", "structural_assembly_description", "structure", "uniprot_annotations"], "path": "servers/bio-agents-mcp", "start_command": "# SSE mode\ncd servers/bio-agents-mcp && python server.py --port <PORT>\n# stdio mode\ncd servers/bio-agents-mcp && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/bio-agents-mcp && uv sync"}, {"name": "CatalysisMCP", "description": "Catalysis reaction calculations based on ADSEC workflow", "author": "@Rasic2", "category": "chemistry", "path": "servers/catalysis", "transport": ["sse", "stdio"], "start_command": "# SSE mode\ncd servers/catalysis && python server.py --port <PORT>\n# stdio mode\ncd servers/catalysis && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/catalysis && uv sync", "tools": ["cal_ads_energy", "cal_surface_energy", "cal_vacancy_formation_energy"]}, {"name": "CompositionDART", "description": "Composition Optimization via DPA-based Adaptive Refinement Targeting (DART) for materials discovery.", "author": "@SchrodingersCattt", "category": "materials", "path": "servers/CompositionDART", "transport": ["sse", "stdio"], "start_command": "# SSE mode\ncd servers/CompositionDART && python server.py --port <PORT>\n# stdio mode\ncd servers/CompositionDART && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/CompositionDART && uv sync", "tools": ["run_ga"]}, {"name": "data_analysis", "description": "A simplified tool for data analysis", "author": "@nlz25", "category": "data", "tools": ["analyze_csv_data"], "path": "servers/data_analysis", "transport": ["sse", "stdio"], "start_command": "# SSE mode\ncd servers/data_analysis && python server.py --port <PORT>\n# stdio mode\ncd servers/data_analysis && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/data_analysis && uv sync"}, {"name": "deepmd_docs_rag", "description": "DeepMD documentation RAG server", "author": "@felix5572", "category": "materials", "tools": ["deepmd-docs-workflow", "upload_single_file_to_deepmd_knowledge_base"], "path": "servers/deepmd_docs_rag", "transport": ["sse", "stdio"], "start_command": "# SSE mode\ncd servers/deepmd_docs_rag && python server.py --port <PORT>\n# stdio mode\ncd servers/deepmd_docs_rag && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/deepmd_docs_rag && uv sync"}, {"name": "dna_sequence_analyzer", "description": "DNA sequence analysis tool with length calculation, base counting, GC content, reverse complement, and translation using the standard genetic code. Option to stop at stop codons.", "author": "@lhappy", "category": "biology", "transport": ["sse", "stdio"], "tools": ["analyze_dna_sequence", "reverse_complement", "translate_dna"], "path": "servers/dna_sequence_analyzer", "start_command": "# SSE mode\ncd servers/dna_sequence_analyzer && python server.py --port <PORT>\n# stdio mode\ncd servers/dna_sequence_analyzer && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/dna_sequence_analyzer && uv sync"}, {"name": "DPACalculatorServer", "description": "Deep Potential Agent for atomistic simulation", "author": "@SchrodingersCattt", "category": "materials", "path": "servers/DPACalculator", "transport": ["sse", "stdio"], "start_command": "# SSE mode\ncd servers/DPACalculator && python server.py --port <PORT>\n# stdio mode\ncd servers/DPACalculator && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/DPACalculator && uv sync", "tools": ["calculate_elastic_constants", "calculate_phonon", "optimize_structure", "run_molecular_dynamics", "run_neb"]}, {"name": "DPComboServer", "description": "A Server for DP model training/finetuning/inference and dataset manipulation.", "author": "@SchrodingersCattt", "category": "materials", "path": "servers/DPCombo", "transport": ["sse", "stdio"], "start_command": "# SSE mode\ncd servers/DPCombo && python server.py --port <PORT>\n# stdio mode\ncd servers/DPCombo && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/DPCombo && uv sync", "tools": ["downsample_dataset", "evaluate_error", "filter_outliers", "identify_mixedtype", "infer_dp_model", "parse_dpdata", "stat_af", "stat_efv", "train_dp_model"]}, {"name": "HEA_extractTool", "description": "extract structural data of HEA materials from searched or given publications", "author": "@Junshang Zhang", "category": "research", "tools": ["HEA_data_extract", "search_paper"], "path": "servers/HEA_paper_extract", "transport": ["sse", "stdio"], "start_command": "# SSE mode\ncd servers/HEA_paper_extract && python server.py --port <PORT>\n# stdio mode\ncd servers/HEA_paper_extract && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/HEA_paper_extract && uv sync"}, {"name": "HEA_predictTool", "description": "predict the crystal structure of a type of high entropy alloy", "author": "@Junshang Zhang", "category": "machine-learning", "tools": ["HEA_predictor"], "path": "servers/HEA_predict", "transport": ["sse", "stdio"], "start_command": "# SSE mode\ncd servers/HEA_predict && python server.py --port <PORT>\n# stdio mode\ncd servers/HEA_predict && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/HEA_predict && uv sync"}, {"name": "matbench_property_prediction", "description": "Predict matbench properties using deep potential models", "author": "2043899742@qq.com", "category": "materials", "tools": ["predict_matbench_properties"], "path": "servers/matbench_property_prediction", "transport": ["sse", "stdio"], "start_command": "# SSE mode\ncd servers/matbench_property_prediction && python server.py --port <PORT>\n# stdio mode\ncd servers/matbench_property_prediction && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/matbench_property_prediction && uv sync"}, {"name": "NMRglue Toolkit", "description": "NMR data processing and analysis toolkit using nmrglue library for reading, processing, and visualizing NMR spectroscopy data", "author": "@jiaodu1307", "category": "chemistry", "transport": ["sse", "stdio"], "tools": ["apply_apodization", "baseline_correction", "get_spectrum_info", "peak_picking", "phase_correction", "plot_spectrum", "read_nmr_data", "write_nmr_data"], "path": "servers/nmrglue", "start_command": "# SSE mode\ncd servers/nmrglue && python server.py --port <PORT>\n# stdio mode\ncd servers/nmrglue && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/nmrglue && uv sync"}, {"name": "OptimadeServer", "description": "Optimade Server for materials database", "author": "@NingWang-art", "category": "materials", "path": "servers/Optimade_Server", "transport": ["sse", "stdio"], "start_command": "# SSE mode\ncd servers/Optimade_Server && python server.py --port <PORT>\n# stdio mode\ncd servers/Optimade_Server && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/Optimade_Server && uv sync", "tools": ["fetch_structures_with_bandgap", "fetch_structures_with_filter", "fetch_structures_with_spg"]}, {"name": "orca_tools", "description": "\u8fd0\u884c ORCA \u8ba1\u7b97\u3002", "author": "marvcks", "category": "chemistry", "tools": ["retrieve_content_from_orca_output", "run_orca_calculation"], "path": "servers/ORCA_tools", "transport": ["sse", "stdio"], "start_command": "# SSE mode\ncd servers/ORCA_tools && python server.py --port <PORT>\n# stdio mode\ncd servers/ORCA_tools && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/ORCA_tools && uv sync"}, {"name": "paper_search", "description": "Scientific literature search tool for arXiv papers", "author": "@lhhhappy", "category": "research", "tools": ["extract_info", "search_papers"], "path": "servers/Paper_Search", "transport": ["sse", "stdio"], "start_command": "# SSE mode\ncd servers/Paper_Search && python server.py --port <PORT>\n# stdio mode\ncd servers/Paper_Search && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/Paper_Search && uv sync"}, {"name": "perovskite_literature_plot", "description": "Plot perovskite literature data", "author": "Haoming Yan", "category": "data", "tools": ["plot_pce_vs_time_from_excel", "plot_solar_cell_structure_vs_time", "plot_structure_count_vs_time"], "path": "servers/perovskite_literature_plot", "transport": ["sse", "stdio"], "start_command": "# SSE mode\ncd servers/perovskite_literature_plot && python server.py --port <PORT>\n# stdio mode\ncd servers/perovskite_literature_plot && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/perovskite_literature_plot && uv sync"}, {"name": "pubchem", "description": "PubChem compound data retrieval", "author": "@PhelanShao", "category": "chemistry", "path": "servers/pubchem", "transport": ["sse", "stdio"], "start_command": "# SSE mode\ncd servers/pubchem && python server.py --port <PORT>\n# stdio mode\ncd servers/pubchem && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/pubchem && uv sync", "tools": ["download_structure", "get_pubchem_data"]}, {"name": "PyMOL", "description": "PyMOL molecular visualization and analysis tool integration", "author": "@vrtejus", "category": "chemistry", "transport": ["sse", "stdio"], "tools": ["parse_and_execute"], "path": "servers/pymol-mcp", "start_command": "# SSE mode\ncd servers/pymol-mcp && python server.py --port <PORT>\n# stdio mode\ncd servers/pymol-mcp && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/pymol-mcp && uv sync"}, {"name": "PYSR-Symbolic-Regression", "description": "PYSR-Symbolic-Regression", "author": "@lhhhappy", "category": "physics", "tools": ["symbolic_regression"], "path": "servers/Symbolic_regression", "transport": ["sse", "stdio"], "start_command": "# SSE mode\ncd servers/Symbolic_regression && python server.py --port <PORT>\n# stdio mode\ncd servers/Symbolic_regression && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/Symbolic_regression && uv sync"}, {"name": "RDKit Toolkit", "description": "Provides fundamental cheminformatics capabilities like molecule handling, descriptor calculation, and visualization.", "author": "@jiaodu1307", "category": "chemistry", "transport": ["stdio", "sse"], "tools": ["draw_molecule_svg", "generate_fingerprint", "get_basic_properties", "substructure_search", "validate_smiles"], "path": "servers/RDKit", "start_command": "# SSE mode\ncd servers/RDKit && python server.py --port <PORT>\n# stdio mode\ncd servers/RDKit && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/RDKit && uv sync"}, {"name": "StructureGenerateServer", "description": "Generate structures with ASE, CALYPSO, and CrystalFormer", "author": "@A-LOST-WAPITI", "category": "materials", "tools": ["add_cell_for_molecules", "build_bulk_structure_by_template", "build_bulk_structure_by_wyckoff", "build_molecule_structure_from_g2database", "build_molecule_structures_from_smiles", "build_surface_adsorbate", "build_surface_interface", "build_surface_slab", "generate_calypso_structures", "generate_crystalformer_structures", "get_structure_info", "make_amorphous_structure", "make_doped_structure", "make_supercell_structure"], "path": "servers/structure_generate", "transport": ["sse", "stdio"], "start_command": "# SSE mode\ncd servers/structure_generate && python server.py --port <PORT>\n# stdio mode\ncd servers/structure_generate && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/structure_generate && uv sync"}, {"name": "SuperconductorServer", "description": "Superconductor critical temperature prediction", "author": "@liuyuxiang92", "category": "materials", "path": "servers/convexhull", "transport": ["sse", "stdio"], "start_command": "# SSE mode\ncd servers/convexhull && python server.py --port <PORT>\n# stdio mode\ncd servers/convexhull && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/convexhull && uv sync", "tools": ["build_convex_hull"]}, {"name": "SuperconductorServer", "description": "Superconductor critical temperature prediction", "author": "@liuyuxiang92", "category": "materials", "path": "servers/finetune_dpa", "transport": ["sse", "stdio"], "start_command": "# SSE mode\ncd servers/finetune_dpa && python server.py --port <PORT>\n# stdio mode\ncd servers/finetune_dpa && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/finetune_dpa && uv sync", "tools": ["finetune_dpa_model"]}, {"name": "SuperconductorServer", "description": "Superconductor critical temperature prediction", "author": "@liuyuxiang92", "category": "materials", "path": "servers/superconductor", "transport": ["sse", "stdio"], "start_command": "# SSE mode\ncd servers/superconductor && python server.py --port <PORT>\n# stdio mode\ncd servers/superconductor && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/superconductor && uv sync", "tools": ["calculate_superconductor_enthalpy", "predict_superconductor_Tc", "run_superconductor_optimization", "screen_superconductor"]}, {"name": "ThermoelectricMaterialsServer", "description": "Thermoelectric materials screening with CALYPSO", "author": "@liuyuxiang92", "category": "materials", "path": "servers/thermoelectric", "transport": ["sse", "stdio"], "start_command": "# SSE mode\ncd servers/thermoelectric && python server.py --port <PORT>\n# stdio mode\ncd servers/thermoelectric && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/thermoelectric && uv sync", "tools": ["calculate_thermoele_enthalpy", "predict_thermoelectric_properties", "run_pressure_optimization", "screen_thermoelectric_candidate"]}, {"name": "Zotero", "description": "Zotero literature management and semantic search integration for scientific research", "author": "@54yyyu", "category": "research", "transport": ["sse", "stdio"], "tools": ["advanced_search", "batch_update_tags", "create_note", "get_annotations", "get_collection_items", "get_collections", "get_item_children", "get_item_fulltext", "get_item_metadata", "get_notes", "get_recent", "get_search_database_status", "get_tags", "search_by_tag", "search_items", "search_notes", "semantic_search", "update_search_database"], "path": "servers/zotero-mcp", "start_command": "# SSE mode\ncd servers/zotero-mcp && python server.py --port <PORT>\n# stdio mode\ncd servers/zotero-mcp && MCP_TRANSPORT=stdio python server.py", "install_command": "cd servers/zotero-mcp && uv sync"}];
+        
+        // Theme toggle functionality
+        function toggleTheme() {{
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            const currentTheme = body.getAttribute('data-theme');
+            
+            if (currentTheme === 'dark') {{
+                body.removeAttribute('data-theme');
+                themeIcon.textContent = '🌙';
+                localStorage.setItem('theme', 'light');
+            }} else {{
+                body.setAttribute('data-theme', 'dark');
+                themeIcon.textContent = '☀️';
+                localStorage.setItem('theme', 'dark');
+            }}
+        }}
+        
+        // Initialize theme from localStorage
+        document.addEventListener('DOMContentLoaded', function() {{
+            const savedTheme = localStorage.getItem('theme');
+            const themeIcon = document.getElementById('theme-icon');
+            
+            if (savedTheme === 'dark') {{
+                document.body.setAttribute('data-theme', 'dark');
+                themeIcon.textContent = '☀️';
+            }} else {{
+                themeIcon.textContent = '🌙';
+            }}
+        }});
+        
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', function(e) {{
+            const searchTerm = e.target.value.toLowerCase();
+            filterTools(searchTerm);
+        }});
+        
+        // Category filter
+        document.querySelectorAll('.category-tag').forEach(tag => {{
+            tag.addEventListener('click', function() {{
+                document.querySelectorAll('.category-tag').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                const category = this.dataset.category;
+                if (category === 'all') {{
+                    document.querySelectorAll('.category-section').forEach(section => {{
+                        section.style.display = 'block';
+                    }});
+                }} else {{
+                    document.querySelectorAll('.category-section').forEach(section => {{
+                        section.style.display = section.dataset.category === category ? 'block' : 'none';
+                    }});
+                }}
+            }});
+        }});
+        
+        function filterTools(searchTerm) {{
+            document.querySelectorAll('.tool-card').forEach(card => {{
+                const text = card.textContent.toLowerCase();
+                card.style.display = text.includes(searchTerm) ? 'block' : 'none';
+            }});
+        }}
+        
+        function showToolDetails(toolName) {{
+            const tool = toolsData.find(t => t.name === toolName);
+            if (!tool) return;
+            
+            document.getElementById('modalTitle').textContent = tool.name;
+            
+            let content = `
+                <div class="modal-section">
+                    <div class="modal-section-title">Description</div>
+                    <p>${tool.description || 'No description available'}</p>
+                </div>
+                
+                <div class="modal-section">
+                    <div class="modal-section-title">Author</div>
+                    <p>${tool.author || '@unknown'}</p>
+                </div>
+                
+                <div class="modal-section">
+                    <div class="modal-section-title">Transport</div>
+                    <p>${getTransportDisplay(tool.transport)}</p>
+                </div>
+                
+                <div class="modal-section">
+                    <div class="modal-section-title">Start Command</div>
+                    <div class="code-block">cd ${tool.path} && uv run python server.py --port &lt;PORT&gt;</div>
+                </div>
+            `;
+            
+            if (tool.tools && tool.tools.length > 0) {{
+                content += `
+                    <div class="modal-section">
+                        <div class="modal-section-title">Available Functions (${tool.tools.length})</div>
+                        <div class="tool-features">
+                `;
+                tool.tools.forEach(t => {{
+                    content += `<span class="tool-feature">${t}</span>`;
+                }});
+                content += `
+                        </div>
+                    </div>
+                `;
+            }}
+            
+            document.getElementById('modalContent').innerHTML = content;
+            document.getElementById('toolModal').style.display = 'block';
+        }}
+        
+        function getTransportDisplay(transport) {{
+            if (!Array.isArray(transport)) {{
+                transport = [transport];
+            }}
+            const badges = [];
+            if (transport.includes('sse')) {{
+                badges.push('🔌 SSE (Port-based)');
+            }}
+            if (transport.includes('stdio')) {{
+                badges.push('📝 stdio (Standard I/O)');
+            }}
+            return badges.join(' | ') || '🔄 Both modes';
+        }}
+        
+        function closeModal() {{
+            document.getElementById('toolModal').style.display = 'none';
+        }}
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {{
+            const modal = document.getElementById('toolModal');
+            if (event.target == modal) {{
+                modal.style.display = 'none';
+            }}
+        }}
+    </script>
+</body>
+</html>
